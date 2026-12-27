@@ -938,3 +938,34 @@ body[data-theme="sinner"] #view-lobby::before{
 body[data-theme="practice"] .reveal-box.finale.flip{border-color:var(--green);box-shadow:0 0 80px -16px rgba(var(--g),.6), var(--shadow)}
 body[data-theme="practice"] .reveal-box.finale.flip .fin-h{color:var(--green);text-shadow:none}
 #dPlay{margin:12px 0 4px}
+
+/* the lesson, and the one-line prompts in a real game */
+.overlay.lesson{z-index:90;overflow:auto;padding:14px}
+.reveal-box.ls{max-width:560px;text-align:left;padding:16px 18px 18px;max-height:none;margin:auto}
+.ls-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ls-dots{display:flex;gap:5px;flex-wrap:wrap}.ls-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.ls-dots i.on{background:var(--green)}
+.ls-table{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(0,0,0,.28);margin-bottom:14px}
+.ls-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px}.ls-house{display:block;margin-bottom:6px;color:var(--amber)}
+.ls-bid{border:1px solid var(--amber);border-radius:10px;padding:6px 12px;text-align:center}.ls-bid small{display:block;font-size:13px;color:var(--muted)}
+.ls-bid span{display:inline-flex;align-items:center;gap:7px;font-size:25px;font-weight:700;line-height:1.2}
+.ls-dice{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}.ls-top .ls-dice{justify-content:flex-start}
+.ls .die.xs{width:20px;height:20px;padding:3px;border-radius:5px;min-width:0}.ls .die.xs .pip{width:4px;height:4px}
+.ls .die.hit{outline:2px solid var(--amber);outline-offset:1px}
+.ls-crew{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ls-crew li{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 2px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.ls-crew li.mine{border-color:var(--green)}.ls-crew li.calling{border-color:var(--amber);background:rgba(var(--a),.15)}.ls-crew li.caught .ls-sign{outline:2px solid var(--magenta);outline-offset:2px;border-radius:6px}
+.ls-crew li.mine:not(:has(.ls-dice))::before{content:none}.ls-sign{min-height:24px;display:inline-flex;align-items:center;font-size:13px;color:var(--amber);margin-top:auto}
+.ls-lie{color:var(--magenta);font-weight:700}
+.ls-mine{display:flex;align-items:center;gap:8px;margin-top:12px}.ls-mine span{font-size:14px;color:var(--muted);margin-right:4px}
+.ls h2{font-family:var(--display);font-size:26px;line-height:1.15;margin:0 0 6px;outline:none}.ls-text,.ls p{font-size:16.5px;line-height:1.5;margin:0 0 12px}
+.ls-ask{display:grid;gap:8px}.ls-ask .btn{width:100%;min-height:46px;white-space:normal}
+.ls .right{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}.ls .wrong{opacity:.45}.ls .right:disabled{opacity:1}
+.ls-reply{min-height:0;margin:10px 0 0!important}.ls-reply:empty{display:none}.ls-reply.yes{color:var(--green)}.ls-reply.no{color:var(--amber)}
+.ls-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;min-height:46px}
+.ls-cheats{margin:0 0 12px;padding-left:19px;font-size:16px;line-height:1.45}.ls-cheats li{margin-bottom:6px}
+.coach{border-left:3px solid var(--green);background:rgba(var(--g),.1);border-radius:0 10px 10px 0;padding:10px 12px;margin:0 0 12px;font-size:15.5px;line-height:1.45}
+.coach b.ct{display:block;color:var(--green);font-size:13.5px;margin-bottom:2px}
+.lessonbtn{margin-bottom:12px}
+.btn.danger:hover:not(:disabled){background:var(--magenta);border-color:var(--magenta)}
+.btn.danger.wide:not(.on)[data-sign]:hover:not(:disabled){background:rgba(var(--m),.2);color:var(--bone)}
+.ls .btn.danger.right{background:var(--magenta);border-color:var(--green)}

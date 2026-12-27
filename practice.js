@@ -8,9 +8,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getDatabase, ref, onValue, get, runTransaction }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { sfx } from "./sfx.js?v=7";
-import * as Crew from "./crew.js?v=7";
-import * as C from "./crew-rules.js?v=7";
+import { sfx } from "./sfx.js?v=8";
+import * as Crew from "./crew.js?v=8";
+import * as C from "./crew-rules.js?v=8";
+import { openLesson, seenLesson } from "./tutorial.js?v=8";
 
 const $ = id => document.getElementById(id);
 const uid = () => "s" + Math.random().toString(36).slice(2, 9);
@@ -49,7 +50,7 @@ async function act(fn){
 /* a press that starts on a button must end on the same button, so hold redraws until it lifts */
 let pressing = false, waiting = false;
 const lift = () => setTimeout(() => { pressing = false; if (waiting){ waiting = false; render(); } }, 0);
-addEventListener("pointerdown", () => { pressing = true; clearTimeout(lift.t); lift.t = setTimeout(lift, 1500); sfx.unlock(); }, true);
+addEventListener("pointerdown", () => { pressing = true; clearTimeout(lift.t); lift.t = setTimeout(lift, 5000); sfx.unlock(); }, true);
 ["pointerup", "pointercancel"].forEach(e => addEventListener(e, lift, true));
 
 function render(){
@@ -166,7 +167,9 @@ function again(){ $("finale").hidden = true; act(r => { if (r.phase !== "over") 
 let going = false;
 $("pGo").onclick = async () => {
   if (!myName()){ $("pName").focus(); return toast("Put a name in first."); }
-  if (going) return; going = true; store(LS.name, myName());
+  if (going) return;
+  if (!seenLesson()) return openLesson(() => $("pGo").click(), "Start playing");      // first time here: learn it, then sit down
+  going = true; store(LS.name, myName());
   try { await (code ? sit() : create()); } catch (e){ console.warn(e); toast("Could not reach the table. Check your connection."); }
   going = false;
 };

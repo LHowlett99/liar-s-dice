@@ -4,8 +4,8 @@
    and turns taps into actions.
    =========================================================== */
 
-import * as C from "./crew-rules.js?v=7";
-import { avatarHTML } from "./cast.js?v=7";
+import * as C from "./crew-rules.js?v=8";
+import { avatarHTML } from "./cast.js?v=8";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -13,9 +13,22 @@ const PIPS = {1:[3],2:[1,5],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,6,7,4,5]}
 const die = (v, cls = "") => `<div class="die ${cls}${v === 1 ? " wild" : ""}" role="img" aria-label="${v}">${PIPS[v].map(p => `<i class="pip p${p}"></i>`).join("")}</div>`;
 const hand = (d, cls = "sm") => (d || []).map(v => die(v, cls)).join("");
 const hidden = n => Array.from({ length:n }, () => `<div class="die sm hidden"></div>`).join("");
-const first = n => /^The /.test(n) ? String(n) : String(n).replace(/^Sister /, "").split(" ")[0];
+const first = n => /^(the|mr|mrs|ms|miss|mx|dr|sir|dame|lord|lady|captain|capt|professor|prof|king|queen|old|big|little)\.? /i.test(n) ? String(n) : String(n).replace(/^Sister /, "").split(" ")[0];
 const WORD = { 1:"ones", 2:"twos", 3:"threes", 4:"fours", 5:"fives", 6:"sixes" };
 const word = (f, n) => n === 1 ? (f === 6 ? "six" : WORD[f].slice(0, -1)) : WORD[f];
+
+/* One-line prompts, each shown for the first turn it matters and never again on this device */
+let seenTips = null;
+function coach(r, me, key, text){
+  if (!seenTips) try { seenTips = JSON.parse(localStorage.getItem("dmh.tips")) || {}; } catch { seenTips = {}; }
+  const turn = r.seats[0].id + ":" + r.round + ":" + r.crew.turnNo;
+  if (seenTips[key] && seenTips[key] !== turn) return "";
+  if (!seenTips[key]){ seenTips[key] = turn; try { localStorage.setItem("dmh.tips", JSON.stringify(seenTips)); } catch {} }
+  return `<p class="coach" data-tip="${key}"><b class="ct">First time</b>${text}</p>`;
+}
+const claim = r => `${r.bid.count} ${word(r.bid.face, r.bid.count)}`;
+/* what the standing bid means, in plain words */
+const meaning = (r, me) => `<p class="hint">The bid says there are at least <b>${claim(r)}</b> among all ${C.pot(r)} dice, counting ones. You hold ${C.counts(me.dice, r.bid.face)}.</p>`;
 
 /* the crocodile is "he"; a house of two, or a nameless one, is "the house" */
 const He = r => r.opponent === "sinner" ? "He" : "The house", he = r => r.opponent === "sinner" ? "he" : "the house";
@@ -208,18 +221,25 @@ function controls(r, me){
   const c = r.crew;
   if (r.phase === "over") return `<p class="hint">That is the game.</p>`;
   if (r.phase === "reveal") return `<div class="actions">${r.auto && !r.pokerFace ? `<button class="btn primary" id="xNext">Next round</button>` : ""}<button class="btn" id="xShow">Show the dice again</button></div>`;
-  if (c.side === "house") return `<p class="hint big">${C.nextCaller(r) === me.id ? "<b>You call it next.</b>" : `<b>${esc(first((C.seatOf(r, C.nextCaller(r)) || {}).name || "Somebody"))}</b> calls it next.`}</p>`;
+  if (c.side === "house") return (c.caught && !X.cast ? coach(r, me, "caught", `Each time the crew bids, one sign is caught, picked at random. ${He(r)} knows what ${c.caught.seat === me.id ? "you" : esc(first(C.seatOf(r, c.caught.seat).name))} signed.`) : "") + `<p class="hint big">${C.nextCaller(r) === me.id ? "<b>You call it next.</b>" : `<b>${esc(first((C.seatOf(r, C.nextCaller(r)) || {}).name || "Somebody"))}</b> calls it next.`}</p>`;
   const caller = C.seatOf(r, c.caller);
   if (c.caller !== me.id){
     const v = (c.signs || {})[me.id];
-    return `<p class="ask"><b>What should ${esc(first(caller.name))} do?</b> ${v ? "Sent. Tap another to change it." : "Send one sign."}</p>
+    const tip = X.cast ? "" : r.bid
+      ? coach(r, me, "signbid", `Sign the number you have most of, and ones count as every number. If you don't believe the bid, sign that ${he(r)} is lying.`) + meaning(r, me)
+      : coach(r, me, "sign", `Sign the number you have most of. Ones count as every number. ${esc(first(caller.name))} uses your signs to choose a bid.`);
+    return `${tip}<p class="ask"><b>What should ${esc(first(caller.name))} do?</b> ${v ? "Sent. Tap another to change it." : "Send one sign."}</p>
       <div class="signs">${[1,2,3,4,5,6].map(f => `<button class="sign${v === f ? " on" : ""}" data-sign="${f}" aria-pressed="${v === f}">${die(f, "sm")}<small>${X.cast ? "" : "have " + C.counts(me.dice, f)}</small></button>`).join("")}</div>
       ${r.bid ? `<button class="btn danger wide${v === "liar" ? " on" : ""}" data-sign="liar" aria-pressed="${v === "liar"}">${He(r)} is lying, call it</button>` : ""}
       <p class="hint">Your crew sees every sign. ${He(r)} catches one of them each turn${r.auto ? "." : ", and hears anything you say out loud."}</p>`;
   }
   const others = C.crewOf(r).filter(s => s.id !== me.id && (s.claimed || s.bot)), got = others.filter(s => (c.signs || {})[s.id]).length;
   const ok = C.beats(r.bid, draft.count, draft.face), typ = typical(r, me, draft.face);
-  return `${others.length ? `<p class="ask"><b>Your call.</b> ${got === others.length ? "All the signs are in." : `${got} of ${others.length} signs in.`}</p>` : ""}
+  const tip = X.cast ? "" : r.bid
+    ? (coach(r, me, "call", `You decide for the whole crew. Raise the bid if you think it could be true, or say ${he(r)} is lying if it sounds too high.`)
+      || (usable(r, me, "hardread") ? coach(r, me, "hardread", `Can't tell if it's true? <b>Hard Read</b>, under Your cheats, shows you the house's dice.`) : "")) + meaning(r, me)
+    : coach(r, me, "open", `You make the first bid for the crew. Say how many of one number you think are on the whole table. Your crew's signs tell you what they hold.`);
+  return `${tip}${others.length ? `<p class="ask"><b>Your call.</b> ${got === others.length ? "All the signs are in." : `${got} of ${others.length} signs in.`}</p>` : ""}
     ${r.bid ? `<div class="actions two"><button class="btn danger" id="xLiar">${He(r)} is lying</button><button class="btn spot" id="xSpot">Spot on</button></div><p class="or"><span>or raise it</span></p>` : ""}
     <div class="bidrow">${stepper("x")}${facesHTML("face")}</div>
     <button class="btn primary wide" id="xBid" ${ok ? "" : "disabled"}>${ok ? `Bid ${draft.count} &times; ${WORD[draft.face]}` : "Too low, go higher"}</button>
@@ -426,11 +446,11 @@ function finale(r){
   box.hidden = false;
 }
 
-export const howto = (opponent, H = opponent === "sinner" ? "He" : "The house") => `<ul class="howto">
+export const howto = (opponent, H = opponent === "sinner" ? "He" : "The house") => `<button class="btn primary wide lessonbtn" type="button" data-tutorial>Play the two-minute lesson</button><ul class="howto">
   <li><b>You are one crew.</b> When the crew is wrong you all lose a die. When the house is wrong, it loses dice. Nobody gets knocked out alone.</li>
   <li><b>One of you calls.</b> Each crew turn the table picks a player at random to raise the bid, call it a lie, or say spot on.</li>
   <li><b>Everyone else signs.</b> Tap the number you have plenty of, or tell them the bid is a lie. All of you, every turn.</li>
-  <li><b>${H} is watching.</b> ${H} catches one sign a turn, ${opponent === "practice" ? "so a sign can be a bluff too." : "and hears whatever you say out loud. So bluff."}</li>
+  <li><b>Sign, don't tell.</b> ${H} hears anything you say about your dice. ${H} also catches one sign each time you bid, picked at random, so with three signs yours is seen about one time in three. A false sign can fool ${opponent === "sinner" ? "him" : "the house"}.</li>
   <li><b>Ones are wild.</b> A bid counts every die on the table, theirs as well as yours.</li></ul>`;
 
 /* ---------------- playing by itself ---------------- */

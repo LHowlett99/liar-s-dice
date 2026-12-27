@@ -9,10 +9,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getDatabase, ref, onValue, set, get, runTransaction }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { sfx } from "./sfx.js?v=7";
-import { avatarHTML, dealerOf, markDealer, dealerCodes } from "./cast.js?v=7";
-import * as Crew from "./crew.js?v=7";
-import { start as startCrew, houseStart, FULL, SHORT } from "./crew-rules.js?v=7";
+import { sfx } from "./sfx.js?v=8";
+import { avatarHTML, dealerOf, markDealer, dealerCodes } from "./cast.js?v=8";
+import * as Crew from "./crew.js?v=8";
+import { openLesson, seenLesson } from "./tutorial.js?v=8";
+import { start as startCrew, houseStart, FULL, SHORT } from "./crew-rules.js?v=8";
 
 /* ---------------- constants ---------------- */
 
@@ -373,7 +374,7 @@ function setTheme(t){
    redraws the page in between, the browser drops the click, so wait for the finger to lift. */
 let pressing = false, waiting = false;
 const lift = () => setTimeout(() => { pressing = false; if (waiting){ waiting = false; render(); } }, 0);
-addEventListener("pointerdown", () => { pressing = true; clearTimeout(lift.t); lift.t = setTimeout(lift, 1500); }, true);
+addEventListener("pointerdown", () => { pressing = true; clearTimeout(lift.t); lift.t = setTimeout(lift, 5000); }, true);
 ["pointerup", "pointercancel"].forEach(e => addEventListener(e, lift, true));
 
 function render(){
@@ -1004,6 +1005,7 @@ async function claimSeat(seatId){
   if (!res.committed) return toast("Somebody else just took that chair.");
   mySeat = seatId;
   try { localStorage.setItem(LS.seat, mySeat); } catch {}
+  if (isCrew(room) && room.phase === "lobby" && !isDealer && !seenLesson()) openLesson(null, "Back to the lobby");
   render();
   toast(`You are ${s.name}.`);
 }

@@ -266,6 +266,7 @@ straight. **Next hand** deals again; the shadow is available again each hand.
 | `crew-rules.js` | The crew game's rules and the house's advice. No page code, so it can be tested alone |
 | `crew.js` | The crew game's screens |
 | `practice.html`, `practice.js` | The practice table: the crew game with no campaign names or art. One person can play one chair or all four, the computer fills the rest, and the house plays itself or is run by somebody |
+| `tutorial.js` | The players' lesson, one scripted turn. Opens by itself the first time, and from any button marked `data-tutorial` |
 | `firebase-config.js` | **The only file you edit** |
 | `database.rules.json` | Paste into the Firebase Rules tab |
 
