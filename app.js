@@ -9,8 +9,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getDatabase, ref, onValue, set, get, runTransaction }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { sfx } from "./sfx.js?v=5";
-import { avatarHTML, dealerOf, markDealer, dealerCodes } from "./cast.js?v=5";
+import { sfx } from "./sfx.js?v=6";
+import { avatarHTML, dealerOf, markDealer, dealerCodes } from "./cast.js?v=6";
+import * as Crew from "./crew.js?v=6";
+import { start as startCrew, houseStart, FULL, SHORT } from "./crew-rules.js?v=6";
 
 /* ---------------- constants ---------------- */
 
@@ -47,6 +49,11 @@ function sfxDiff(prev, cur){
   const claimed = r => (r.seats || []).filter(s => s.kind === "pc" && s.claimed).length;
   if (cur.phase === "lobby"){ if (claimed(cur) > claimed(prev)) sfx.sit(); return; }
   if (cur.phase === "over" && prev.phase !== "over") return sfx.over();
+  if (isCrew(cur) && isCrew(prev) && cur.phase === "bidding" && prev.phase === "bidding" && cur.round === prev.round){
+    const a = prev.crew, b = cur.crew, signs = c => JSON.stringify(c.signs || {});
+    if (a.turnNo !== b.turnNo) return b.side === "crew" && mySeat ? sfx.turn() : sfx.bid();   // every player is up, every crew turn
+    if (signs(a) !== signs(b)) return sfx.tick();
+  }
   if (cur.reveal && (!prev.reveal || prev.reveal.id !== cur.reveal.id)) return cur.reveal.kind === "spot" ? sfx.spot() : sfx.challenge();
   if (cur.phase === "bidding" && ((cur.round || 0) > (prev.round || 0) || prev.phase === "lobby")){
     const was = (prev.seats || []).reduce((a, s) => a + s.count, 0), now = (cur.seats || []).reduce((a, s) => a + s.count, 0);
@@ -61,6 +68,9 @@ function sfxDiff(prev, cur){
   }
   if (cur.phase === "bidding" && cur.turn !== prev.turn && cur.turn === mySeat) sfx.turn();
 }
+
+/* the players together against the house, or everyone for themselves */
+const isCrew = r => !!r && r.mode === "crew";
 
 /* ---------------- tiny helpers ---------------- */
 
@@ -142,6 +152,20 @@ async function save(){
   if (!roomRef) return;
   try { await set(roomRef, JSON.parse(JSON.stringify(room))); }
   catch (e){ toast("Could not reach the table. Check your connection."); }
+}
+
+/* The crew game has several people tapping at once, so every action is a transaction on
+   the latest table instead of a copy of this device's one. fn changes the room in place,
+   or returns false when the action no longer applies. */
+async function act(fn){
+  if (!roomRef) return false;
+  try {
+    const res = await runTransaction(roomRef, cur => {
+      if (!cur) return cur;
+      return fn(cur) === false ? undefined : JSON.parse(JSON.stringify(cur));
+    }, { applyLocally:false });
+    return res.committed;
+  } catch (e){ console.warn(e); toast("Could not reach the table. Check your connection."); }
 }
 
 /* ---------------- game actions ---------------- */
@@ -345,7 +369,15 @@ function setTheme(t){
   sfx.setTheme(t);
 }
 
+/* A press that starts on a button must end on the same button. If somebody else's tap
+   redraws the page in between, the browser drops the click, so wait for the finger to lift. */
+let pressing = false, waiting = false;
+const lift = () => setTimeout(() => { pressing = false; if (waiting){ waiting = false; render(); } }, 0);
+addEventListener("pointerdown", () => { pressing = true; clearTimeout(lift.t); lift.t = setTimeout(lift, 1500); }, true);
+["pointerup", "pointercancel"].forEach(e => addEventListener(e, lift, true));
+
 function render(){
+  if (pressing){ waiting = true; return; }
   if (!room){ show("landing"); return; }
   setTheme(room.opponent);
   if (room.phase === "lobby"){ show("lobby"); renderLobby(); return; }
@@ -377,10 +409,16 @@ function renderLobby(){
     : isDealer ? "Players tap their own name. You stay standing: the dealer plays the house."
                : "Tap your name to sit down.";
 
+  $("lobbyHow").hidden = !isCrew(room);
+  if (isCrew(room)) $("lobbyHowBody").innerHTML = Crew.howto(room.opponent);
+
   if (isDealer){
     const names = room.seats.filter(s => s.kind === "pc").map(s => s.name).join("\n");
     if ($("lobbyNames") !== document.activeElement) $("lobbyNames").value = names;
     $("lobbyOpp").value = room.opponent;
+    $("lobbyMode").value = isCrew(room) ? "crew" : "solo";
+    $("lobbyLen").value = room.length === SHORT ? "3" : "5";
+    $("lobbyLenField").hidden = !isCrew(room);
     $("btnResume").hidden = !room.back;
     $("btnDeal").textContent = room.back ? "Deal a fresh game" : "Deal the first round";
     updatePool();
@@ -400,6 +438,14 @@ function syncSeatNames(){
 function updatePool(){
   const n = $("lobbyNames").value.split("\n").map(s => s.trim()).filter(Boolean).length;
   const opp = $("lobbyOpp").value;
+  if ($("lobbyMode").value === "crew"){
+    const len = +$("lobbyLen").value, h = houseStart(n, len);
+    $("lobbyPool").textContent = `${len} dice each. ` + (opp === "king"
+      ? `Vander and Lyla take ${len} each and lose one each whenever they are wrong.`
+      : `${opp === "sinner" ? "Mister Crossroads" : "The House"} opens on ${h} dice and loses two whenever he is wrong.`)
+      + (len === SHORT ? " About 10 to 15 minutes." : " About 20 to 30 minutes.");
+    return;
+  }
   $("lobbyPool").textContent = opp === "sinner"
     ? `Mister Crossroads opens on ${5 + n} dice: five, plus one for every character who sits down.`
     : opp === "test"
@@ -411,6 +457,10 @@ function updatePool(){
 function renderTable(){
   const me = mySeat && seatById(mySeat);
   const solo = isDealer && !me;          // the dealer, standing: they play the house
+  const crew = isCrew(room) && !!room.crew;
+  ["stage", "traitCard"].forEach(id => { $(id).hidden = crew; });
+  ["crewStage", "crewHow"].forEach(id => { $(id).hidden = !crew; });
+  $("revExtra").innerHTML = ""; if (!crew) $("finStats").innerHTML = "";
   $("btnSeatSwap").hidden = !isDealer;
   $("btnMenu").hidden = !isDealer;
   $("btnCast").hidden = !(me || isDealer);
@@ -418,12 +468,20 @@ function renderTable(){
   $("hCode").textContent = roomCode;
   $("potN").textContent = potCount();
 
+  if (crew){
+    const card = $("dealerCard"), right = $("crewRight");
+    if (card.parentNode !== right) right.insertBefore(card, solo ? right.firstChild : null);
+    $("crewMe").hidden = solo;
+    if (!$("crewHowBody").firstChild) $("crewHowBody").innerHTML = Crew.howto(room.opponent);
+    return Crew.render({ room, me:me ? mySeat : null, dealer:isDealer, cast:castMode, act, toast, sfx, claim:claimSeat, newTable, redraw:render });
+  }
+
   // a standing dealer has no hand, so the dealer panel takes its place beside the felt
   const dc = $("dealerCard"), stage = $("stage");
   $("handPanel").hidden = solo;
   $("traitCard").hidden = !me;
   if (solo && dc.parentNode !== stage) stage.appendChild(dc);
-  else if (!solo && dc.parentNode === stage) stage.parentNode.insertBefore(dc, $("logCard"));
+  else if (!solo && dc.parentNode !== stage.parentNode) stage.parentNode.insertBefore(dc, $("logCard"));
 
   // turn line
   const turn = seatById(room.turn);
@@ -624,7 +682,7 @@ function redeal(){
   room.reveals = [];
   logAdd("The dealer redeals the round."); lastRound = -1; save();
 }
-function newTable(){ room.phase = "lobby"; room.round = 0; room.back = null; save(); }
+function newTable(){ act(r => { r.phase = "lobby"; r.round = 0; r.back = null; }); }
 function raises(){
   if (!room.bid) return true;
   const ok = draft.count > room.bid.count || (draft.count === room.bid.count && draft.face > room.bid.face);
@@ -804,6 +862,8 @@ function maybeShowReveal(){
   if (seenReveal === r.id) return;
   seenReveal = r.id;
 
+  $("revClose").onclick = () => { $("reveal").hidden = true; };
+  $("revNext").onclick = () => { if (isDealer && room && room.phase === "reveal") nextRound(); };
   const bidder = seatById(r.bidder), challenger = seatById(r.challenger), loser = seatById(r.loser);
   const isSpot = r.kind === "spot";
   const cName = esc(challenger ? challenger.name : "?"), bName = esc(bidder ? bidder.name : "?");
@@ -857,9 +917,6 @@ function maybeShowReveal(){
   revTimer = setTimeout(step, lead);
 }
 const tickGap = got => Math.max(110, Math.min(260, 1500 / Math.max(1, got)));
-$("revClose").onclick = () => { $("reveal").hidden = true; };
-$("revNext").onclick = () => { if (isDealer && room && room.phase === "reveal") nextRound(); };
-
 /* ---- the end of the game ---- */
 function maybeShowFinale(){
   if (room.phase !== "over"){ $("finale").hidden = true; return; }
@@ -892,7 +949,7 @@ function newCode(){
 }
 function attach(code){
   if (unsub){ unsub(); unsub = null; }     // never listen to two tables at once
-  roomCode = code; lastSnap = null; room = null;
+  roomCode = code; lastSnap = null; room = null; Crew.reset();
   roomRef = ref(db, "rooms/" + code);
   try { localStorage.setItem(LS.room, code); isDealer = dealerOf(code); } catch {}
   const url = new URL(location.href);
@@ -958,7 +1015,8 @@ $("btnCreate").onclick = async () => {
   isDealer = true; mySeat = null;
   try { markDealer(code); localStorage.removeItem(LS.seat); } catch {}
   attach(code);
-  room = makeRoom("king", ["Sassafras","Sister Maple","Fizzwick","Ryn"]);
+  room = makeRoom("sinner", ["Sassafras","Sister Maple","Fizzwick","Ryn"]);
+  room.mode = "crew"; room.length = FULL;
   await save();
 };
 $("btnJoin").onclick = () => {
@@ -980,13 +1038,13 @@ $("btnLeaveLobby").onclick = () => {
 };
 $("btnSeatSwap").onclick = () => {
   if (!isDealer) return;
-  if (room.phase !== "lobby") room.back = room.phase;    // so the game can be picked up again
-  room.phase = "lobby"; save();
+  act(r => { if (r.phase !== "lobby") r.back = r.phase; r.phase = "lobby"; });    // back: so the game can be picked up again
 };
 $("btnMenu").onclick = () => { location.href = location.pathname + "?menu=1"; };
 $("btnResume").onclick = () => {
   if (!isDealer || !room.back) return;
-  room.phase = room.back; room.back = null; lastRound = room.round; save();
+  lastRound = room.round;
+  act(r => { if (!r.back) return false; r.phase = r.back; r.back = null; });
 };
 const paintSound = () => { $("btnSound").textContent = sfx.label(); };
 paintSound();
@@ -1004,8 +1062,11 @@ $("lobbyOpp").onchange = () => {
   const pcs = room.seats.filter(s => s.kind === "pc");
   room.seats = pcs.concat(npcSeatsFor(room.opponent, pcs.length));
   room.back = null; room.round = 0;
-  updatePool(); save();
+  room.mode = room.opponent === "sinner" ? "crew" : "solo";     // he plays all of them at once; the others can go either way
+  render(); save();
 };
+$("lobbyMode").onchange = () => { room.mode = $("lobbyMode").value; room.back = null; room.round = 0; render(); save(); };
+$("lobbyLen").onchange = () => { room.length = +$("lobbyLen").value; room.back = null; updatePool(); save(); };
 $("lobbyNames").oninput = updatePool;
 $("lobbyNames").onchange = syncSeatNames;
 $("btnDeal").onclick = () => {
@@ -1014,6 +1075,7 @@ $("btnDeal").onclick = () => {
   // a chair keeps its id from the lobby, so whoever sat down is still sat down after the deal
   const keep = {};
   room.seats.forEach(s => { if (s.kind === "pc") keep[s.name] = s; });
+  if ($("lobbyMode").value === "crew") return dealCrew(names);
   const next = makeRoom($("lobbyOpp").value, names);
   next.seats.forEach(s => {
     const k = s.kind === "pc" && keep[s.name];
@@ -1031,6 +1093,22 @@ $("btnDeal").onclick = () => {
   lastRound = -1; seenFinale = null;
   dealRound();
 };
+
+/* Dealt as a transaction, so somebody sitting down at the same moment keeps the chair. */
+function dealCrew(names){
+  const opponent = $("lobbyOpp").value, length = +$("lobbyLen").value;
+  Crew.reset(); seenReveal = seenFinale = null;
+  act(cur => {
+    const next = makeRoom(opponent, names);
+    next.seats.forEach(s => {
+      const k = s.kind === "pc" && cur.seats.find(o => o.kind === "pc" && o.name === s.name);
+      if (k){ s.id = k.id; s.claimed = !!k.claimed; }
+    });
+    Object.keys(cur).forEach(k => delete cur[k]);
+    Object.assign(cur, next, { mode:"crew", length });
+    startCrew(cur);
+  });
+}
 
 /* ---------------- boot ---------------- */
 

@@ -9,6 +9,8 @@ Each player sees only their own cards or dice; the dealer sees everything.
 The rest of this file is the setup walkthrough, kept for reference or for
 standing it back up if the Firebase project ever goes away.
 
+- **Two ways to play.** *Together*: one crew against the house (the crocodile's table starts this
+  way). *Everyone for themselves*: the original game, last one standing. Pick it in the lobby
 - Ones are wild
 - On your turn you can raise, **Challenge**, or call **Spot on** (see below)
 - The seating order is shuffled every new game, house seats mixed in, and the log lists it
@@ -124,7 +126,35 @@ Anyone who opens the link after the deal can still sit: an empty chair shows up 
 button at the top of their screen. **Seats** in the top bar sends everyone back to
 the lobby to re-pick; **Back to the game in progress** picks the same game up again.
 
-### Spot on
+### Playing together: one crew against the house
+
+The players share one side of the table and one fate.
+
+- Turns go crew, house, crew, house. Nobody can ever challenge or cost a teammate.
+- Each crew turn the table picks **who calls**, at random, and everybody gets a go before
+  anybody gets a second. The caller raises, says the house is lying, or says spot on.
+- At the same time **everyone else sends one sign**: a number, or "he is lying". The whole
+  crew sees the signs. Signs are optional, so nobody can hold up the game.
+- **The house catches one sign each turn**, at random. The dealer is told which one, and so
+  is the crew afterwards. The house also hears whatever is said out loud, so bluffing helps.
+- Crew wrong: **every** player loses a die. House wrong: it loses **two** dice (one each if
+  there are two of them). Spot on right: the house pays as above and each player wins a die
+  back, up to what they started with. Out of dice, that side loses.
+- The caller can hand the call to a mate once per game. If a player is away, the dealer can
+  move the call from the Dealer panel. Empty chairs are never picked to call.
+- Cheats work on anybody's turn. A Hard Read is seen by that player alone, so they have to
+  sign it. A Sly Reveal goes to the whole crew. Poker Face answers a challenge the crew lost:
+  if the check works nobody loses a die and the round is dealt again.
+
+On the house's turn the Dealer panel suggests a steady bid, a pushier one, or a challenge,
+with a line to say. The advice uses only the house's own dice, the bids and the caught sign.
+Every hand is under **Everyone's dice, chairs and redeal** if you want to look.
+
+In simulation, four players who sign and cheat sensibly beat the crocodile about 6 or 7 games
+in 10, in about 7 rounds. Bidding steady makes him harder, pushy makes him easier. The **short
+game** (three dice each) takes about 4 rounds at similar odds.
+
+### Spot on (everyone for themselves)
 
 Instead of raising or challenging, the player whose turn it is can say the standing
 bid is **exactly** right. The hands come up as for a challenge. If the count is spot
@@ -232,7 +262,9 @@ straight. **Next hand** deals again; the shadow is available again each hand.
 | `sfx.js` | The sounds, shared by both games |
 | `cast.js`, `img/` | The portraits, matched to seats by name |
 | `styles.css` | The whole look, all the themes |
-| `app.js` | Liar's Dice rules and Firebase sync |
+| `app.js` | Firebase sync, the lobby, and the everyone-for-themselves game |
+| `crew-rules.js` | The crew game's rules and the house's advice. No page code, so it can be tested alone |
+| `crew.js` | The crew game's screens |
 | `firebase-config.js` | **The only file you edit** |
 | `database.rules.json` | Paste into the Firebase Rules tab |
 

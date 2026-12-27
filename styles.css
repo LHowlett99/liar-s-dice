@@ -780,3 +780,146 @@ table.tbl .st{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1
 .tablelink{font-family:var(--cond);font-weight:700;letter-spacing:.2em;font-size:14px;color:var(--green);cursor:pointer;
   background:rgba(var(--g),.08);border:1px solid rgba(var(--g),.45);border-radius:8px;padding:4px 8px 4px 11px;margin-left:4px}
 .tablelink:hover{background:rgba(var(--g),.18)}
+
+/* ===========================================================
+   THE CREW TABLE : everyone together against the house
+   =========================================================== */
+.crewstage{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.cw-l,.cw-r{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:940px){
+  .crewstage{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}
+  .cw-l,.cw-r{gap:16px}
+}
+.btn.wide{width:100%}
+.btn{min-height:44px}.btn.sm{min-height:40px}
+.hint.big{font-size:16px}.hint b{color:var(--bone)}
+
+/* the house, across the table */
+.crewscene{position:relative;overflow:hidden;border-radius:18px;border:var(--felt-rim);min-height:176px;
+  background:var(--felt-tex),radial-gradient(130% 105% at 50% -12%,var(--felt-hi) 0%,var(--felt) 58%,var(--felt-lo) 100%);
+  box-shadow:var(--shadow)}
+.cs-floor{position:absolute;inset:0;background:url("img/casino.webp") 50% 40%/cover;opacity:.55}
+.cs-floor::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,12,8,.94) 0 34%,rgba(4,12,8,.62) 62%,rgba(4,12,8,.35))}
+.cs-guests{position:absolute;top:8px;right:8px;display:flex;opacity:.92}
+.cs-guests img{width:34px;height:34px;margin-left:-6px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
+.cs-croc{position:absolute;right:-26px;bottom:-4px;width:58%;max-width:340px;pointer-events:none;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.85)) brightness(.86);transition:filter .3s,transform .3s;transform-origin:70% 100%}
+.cs-croc.on{filter:drop-shadow(0 0 22px rgba(var(--m),.8)) brightness(1.08);transform:scale(1.04)}
+.cs-in{position:relative;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.cs-house{display:flex;gap:18px;flex-wrap:wrap}
+.cs-seat{display:flex;gap:11px;align-items:center;max-width:220px}
+.cs-seat b{font-family:var(--display);font-weight:400;font-size:21px;line-height:1.1;display:block}
+.cs-n{font-family:var(--cond);font-weight:700;font-size:15px;color:var(--amber);letter-spacing:.04em}
+.cs-seat.turn b{color:var(--amber)}
+.cs-bid{display:flex;flex-direction:column;align-items:flex-start;gap:4px;align-self:flex-start;padding:10px 14px;border-radius:12px;
+  background:rgba(4,10,7,.8);border:1px solid var(--line)}
+.cs-bid.ours{border-color:var(--green)}.cs-bid.his{border-color:var(--magenta)}
+.cs-bid .eyebrow{color:var(--bone);letter-spacing:.06em;font-size:13px}
+.cs-v{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-weight:700;font-size:44px;line-height:1}
+.cs-v i{font-style:normal;color:var(--muted);font-size:28px}
+.cs-v .die{width:42px;height:42px;padding:7px;border-radius:9px}.cs-v .die .pip{width:7px;height:7px}
+.cs-pot{font-size:13px;color:var(--muted)}
+@media(min-width:940px){
+  .crewscene{min-height:300px}.cs-in{padding:22px 24px;gap:20px}.cs-guests img{width:52px;height:52px}
+  .cs-seat{max-width:260px}.cs-seat b{font-size:28px}.cs-v{font-size:60px}
+}
+
+/* the crew, side by side */
+.crewmates{border:1px solid var(--green);border-radius:16px;padding:12px;
+  background:linear-gradient(180deg,rgba(var(--g),.13),rgba(var(--g),.04))}
+.cm-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14.5px}
+.cm-head b{font-family:var(--cond);text-transform:uppercase;letter-spacing:.11em;font-size:14px;color:var(--green)}
+.cm-lives{display:flex;gap:4px;margin-left:auto}
+.cm-lives i{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--green);opacity:.4}
+.cm-lives i.on{background:var(--green);opacity:1}
+.cm-row{list-style:none;margin:0;padding:0;display:grid;gap:7px;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.cm{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:9px 3px 7px;border-radius:12px;
+  border:1px solid transparent;background:rgba(0,0,0,.28);min-width:0}
+.cm.mine{border-color:rgba(var(--g),.55)}
+.cm.calling{border-color:var(--amber);background:rgba(var(--a),.16);box-shadow:0 0 22px -6px rgba(var(--a),.7)}
+.cm>b{font-size:14px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cm>b small{font-weight:500;color:var(--muted)}
+.av.cmav{width:50px;height:50px}
+.cm-tag{min-height:28px;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;line-height:1.1;color:var(--muted)}
+.cm-tag.call{color:var(--amber);font-weight:700}.cm-tag.call img{width:22px;height:auto}
+.cm-tag.next{color:var(--bone)}.cm-tag.sent{color:var(--green);font-weight:600}
+.die.xs{width:24px;height:24px;border-radius:6px;padding:4px}.die.xs .pip{width:4px;height:4px}
+.sg{display:inline-flex}.sg.liar{background:var(--magenta);color:var(--on-m);font-weight:700;font-size:12.5px;border-radius:6px;padding:4px 7px}
+.cm-past{display:flex;gap:3px;min-height:18px;justify-content:center}
+.cm-past .die.xs{width:18px;height:18px;padding:3px;border-radius:4px}.cm-past .die.xs .pip{width:3px;height:3px}
+.cm-past .sg.liar{font-size:11px;padding:2px 4px}.cm-past .old{opacity:.6}
+.cm-past .seen{outline:2px solid var(--magenta);outline-offset:1px;border-radius:5px}
+.cm-caught{margin-top:9px;font-size:14px;color:var(--bone);text-align:center}
+@media(min-width:940px){.av.cmav{width:72px;height:72px}.cm>b{font-size:15.5px}}
+
+/* your dice, and what you can do with them */
+#crewMe.calling{border-color:var(--amber);box-shadow:0 0 0 1px rgba(var(--a),.4),0 0 34px -10px rgba(var(--a),.8)}
+.ask{font-size:16.5px}.ask b{color:var(--amber)}
+.signs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sign{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;border-radius:10px;min-height:62px;
+  border:1px solid var(--line);background:var(--wood);color:var(--muted);font-family:var(--body);cursor:pointer}
+.sign small{font-size:12px;line-height:1.1}
+.sign:hover{border-color:var(--green)}
+.sign.on{border-color:var(--green);background:rgba(var(--g),.22);color:var(--bone);box-shadow:0 0 0 1px var(--green)}
+.btn.danger.wide:not(.on)[data-sign]{background:transparent;color:var(--bone);border-color:var(--magenta)}
+.actions.two{display:grid;grid-template-columns:1fr 1fr}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.crewstage .bidrow{align-items:center;justify-content:center}
+.crewstage .faces{flex-wrap:nowrap}.crewstage .stepper button{min-width:48px;min-height:46px}
+.diebtn{padding:0;border:0;background:none;border-radius:13px;cursor:pointer;outline:2px dashed rgba(var(--a),.7);outline-offset:3px}
+.diebtn.sel{outline:3px solid var(--amber)}
+.crewstage details summary,.howcard summary{cursor:pointer;color:var(--muted);font-size:14.5px;padding:11px 0;min-height:44px}
+.crewstage details .actions{margin-top:4px}
+.howcard summary{padding:12px 16px}
+.howto{margin:0;padding-left:19px;display:grid;gap:8px;font-size:15px;color:var(--muted)}.howto b{color:var(--bone)}
+
+/* the dealer's advice */
+.crewstage #dealerBody{display:flex;flex-direction:column;gap:8px}
+.say{font-size:16.5px;font-style:italic;color:var(--amber);margin-top:9px}
+.dopts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.dopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;font-size:16px}
+.dopt small{font-weight:500;font-size:12.5px;opacity:.85}
+.crewstage .housemove .hint{margin-top:9px}
+#revExtra{margin-bottom:14px}#revExtra:empty{display:none}
+
+/* the end */
+.fin-art{height:min(300px,34vh);width:auto;max-width:92%;object-fit:contain;animation:land .6s .15s cubic-bezier(.2,.9,.25,1.2) backwards;filter:drop-shadow(0 12px 22px rgba(0,0,0,.8))}
+.fin-stats{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:7px;text-align:left}
+.fin-stats:empty{display:none}
+.fin-stats li{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--muted);padding:7px 11px;border-radius:10px;background:rgba(0,0,0,.3)}
+.fin-stats li b{color:var(--bone);min-width:76px}
+
+/* the riverboat behind the front door and the lobby */
+body[data-theme="landing"] #view-landing::before{
+  content:"";position:absolute;inset:0 0 auto;height:min(620px,78vh);z-index:-1;
+  background:url("img/riverboat.webp") 50% 30%/cover;opacity:.42;
+  -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+body[data-theme="sinner"] #view-lobby::before{
+  content:"";position:absolute;inset:0 0 auto;height:420px;z-index:-1;
+  background:url("img/riverboat.webp") 50% 40%/cover;opacity:.35;
+  -webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+
+.cs-seat .die.hidden{width:24px;height:24px;border-radius:6px;background:linear-gradient(160deg,#C9BE98,#8F8562);border:1px solid #3a3423;box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.cs-seat .die.hidden::after{content:"?";background:none;display:grid;place-items:center;font:700 14px var(--cond);color:rgba(40,28,14,.75);text-shadow:none}
+.crewstage ~ * .rev-row,.rev-row .nm{min-width:0}
+.rev-row .mini{justify-content:flex-end;margin-top:0;flex:0 1 auto}
+.rev-row .nm{flex:1 1 74px}
+@media(max-width:520px){
+  body[data-theme] #view-table .bar{flex-wrap:nowrap;padding-bottom:8px;align-items:center}
+  #view-table .bar .btn{padding:6px 10px;font-size:13px;white-space:nowrap}
+  #view-table .shell{padding-top:12px;gap:12px}
+  .crewscene{min-height:0}.cs-in{padding:11px 13px 12px;gap:8px}
+  .cs-guests{top:auto;bottom:4px;right:4px;display:none}
+  .cs-seat{max-width:none}.cs-seat .die.hidden{width:20px;height:20px}.cs-seat .mini{flex-wrap:nowrap}
+  .cs-seat .cs-n{display:inline;margin-left:8px}.cs-seat b{display:inline;font-size:20px}
+  .cs-croc{width:47%;right:-20px}
+  .cs-bid{padding:7px 11px;gap:2px}.cs-v{font-size:36px}.cs-v .die{width:34px;height:34px;padding:5px}.cs-v .die .pip{width:6px;height:6px}
+  .cs-pot{font-size:12.5px}
+  .crewmates{padding:9px}.cm-head{margin-bottom:7px}.cm{padding:7px 2px 5px;gap:2px}.av.cmav{width:42px;height:42px}
+  #crewMe{padding:12px}#crewMe .hand-head{margin-bottom:8px}#crewMe .dice{min-height:0;gap:8px}#crewMe .controls{margin-top:10px;gap:9px}
+  .crewstage .bidrow{padding:9px;gap:9px}
+  .rev-row{padding:8px 9px;gap:8px}
+}
+
+.btn{white-space:nowrap}.btn.wide,.dopt{white-space:normal}
