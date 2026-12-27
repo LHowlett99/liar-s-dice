@@ -9,10 +9,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getDatabase, ref, onValue, set, get, runTransaction }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { sfx } from "./sfx.js?v=6";
-import { avatarHTML, dealerOf, markDealer, dealerCodes } from "./cast.js?v=6";
-import * as Crew from "./crew.js?v=6";
-import { start as startCrew, houseStart, FULL, SHORT } from "./crew-rules.js?v=6";
+import { sfx } from "./sfx.js?v=7";
+import { avatarHTML, dealerOf, markDealer, dealerCodes } from "./cast.js?v=7";
+import * as Crew from "./crew.js?v=7";
+import { start as startCrew, houseStart, FULL, SHORT } from "./crew-rules.js?v=7";
 
 /* ---------------- constants ---------------- */
 
@@ -473,6 +473,7 @@ function renderTable(){
     if (card.parentNode !== right) right.insertBefore(card, solo ? right.firstChild : null);
     $("crewMe").hidden = solo;
     if (!$("crewHowBody").firstChild) $("crewHowBody").innerHTML = Crew.howto(room.opponent);
+    Crew.selfPlay(room, act, { dealer:isDealer, lead:false });
     return Crew.render({ room, me:me ? mySeat : null, dealer:isDealer, cast:castMode, act, toast, sfx, claim:claimSeat, newTable, redraw:render });
   }
 

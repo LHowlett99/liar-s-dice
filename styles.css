@@ -923,3 +923,18 @@ body[data-theme="sinner"] #view-lobby::before{
 }
 
 .btn{white-space:nowrap}.btn.wide,.dopt{white-space:normal}
+
+/* the practice table, and tables with nobody famous at them */
+.door{max-width:520px;padding-top:44px}.door-h{font-size:52px;line-height:1.05;font-family:var(--display)}.door-sub{color:var(--muted);font-size:18px;margin-top:4px}
+.cs-cup{position:absolute;right:6px;bottom:6px;width:32%;max-width:250px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.cs-say{margin:0;max-width:60%}
+.autock{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14.5px;color:var(--muted);cursor:pointer}
+.autock input{width:20px;height:20px;accent-color:var(--green);flex:none}.autock b{color:var(--bone)}
+.feedback{text-align:left;margin:0 0 16px;border-top:1px solid var(--line);padding-top:6px}
+.feedback summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:600}.feedback .field label{text-transform:none;letter-spacing:0;font-size:14.5px;font-family:var(--body);color:var(--bone)}
+.feedback .field{margin-bottom:10px}
+.cm.hot{cursor:pointer}.cm.hot.mine{border:2px solid var(--green);background:rgba(var(--g),.18)}.cm.hot.mine.calling{border-color:var(--amber)}
+@media(max-width:520px){.cm-head b{font-size:12.5px;letter-spacing:.05em}}
+body[data-theme="practice"] .reveal-box.finale.flip{border-color:var(--green);box-shadow:0 0 80px -16px rgba(var(--g),.6), var(--shadow)}
+body[data-theme="practice"] .reveal-box.finale.flip .fin-h{color:var(--green);text-shadow:none}
+#dPlay{margin:12px 0 4px}

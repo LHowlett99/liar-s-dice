@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Liar's Dice: one crew against the house</title>
+<meta name="description" content="A practice table. Play as a crew of four against the house, on your own or with friends.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101216">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314231B'/%3E%3Cg fill='%2345F09A'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body data-theme="practice">
+<div class="grain" aria-hidden="true"></div>
+
+<main id="view-door" class="view">
+  <div class="shell door">
+    <div><p class="eyebrow">A practice table</p><h1 class="door-h">Liar's Dice</h1><p class="door-sub">Four of you against the house.</p></div>
+    <section class="card"><div class="body">
+      <div class="field"><label for="pName">What should we call you?</label><input id="pName" type="text" maxlength="14" autocomplete="off" placeholder="Your name"></div>
+      <div class="field" id="pWhoField"><label for="pWho">Who plays the crew?</label><select id="pWho"><option value="one">I play one, the computer fills the other chairs</option><option value="all">I play all four, one at a time</option></select></div>
+      <div class="field" id="pLenField"><label for="pLen">How long a game?</label><select id="pLen"><option value="3">Short, three dice each, about 10 minutes</option><option value="5">Full, five dice each, about 25 minutes</option></select></div>
+      <button class="btn primary wide" id="pGo">Start playing</button>
+      <button class="btn wide" id="pHouse" style="margin-top:9px">I will run the house instead</button>
+      <p class="hint" id="pHint" style="margin-top:12px">The computer plays the house unless somebody else runs it. Friends can join from a link once you have started.</p>
+    </div></section>
+    <section class="card"><h2>How it works</h2><div class="body" id="pHow"></div></section>
+  </div>
+</main>
+
+<main id="view-table" class="view" hidden>
+  <div class="shell wide">
+    <header class="bar">
+      <div class="bar-left"><p class="eyebrow">Round <span id="hRound">1</span></p><p class="turnline" id="hTurn">&nbsp;</p></div>
+      <div class="bar-actions"><button class="btn ghost sm" id="btnSound">Sound: all</button><button class="btn ghost sm" id="pInvite">Invite a friend</button></div>
+    </header>
+    <section class="card" id="pWait" hidden><div class="body"><p class="hint big"><b>Nobody is in the crew yet.</b> Send them the link. The first round is dealt when somebody sits down.</p><button class="btn primary" id="pInvite2" style="margin-top:12px">Copy the link</button></div></section>
+    <div class="crewstage" id="crewStage">
+      <div class="cw-l"><section class="crewscene" id="crewScene"></section><section class="crewmates" id="crewMates"></section></div>
+      <div class="cw-r" id="crewRight">
+        <section class="card" id="dealerCard" hidden><h2>The house</h2><div class="body" id="dealerBody"></div></section>
+        <section class="hand-panel" id="crewMe"></section>
+        <section class="card" id="crewCheats"><h2>Your cheats</h2><div class="body" id="crewCheatsBody"></div></section>
+      </div>
+    </div>
+    <details class="card howcard"><summary>How it works</summary><div class="body" id="pHow2"></div></details>
+    <section class="card"><h2>Play by play</h2><div class="body"><ul class="log" id="log"></ul></div></section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="reveal" hidden><div class="reveal-box">
+  <p class="eyebrow" id="revEyebrow"></p><h2 class="reveal-h" id="revH"></h2>
+  <div class="reveal-hands" id="revHands"></div>
+  <div class="reveal-count"><span class="rc-n" id="revCount">0</span><span class="rc-l" id="revLabel"></span></div>
+  <p class="reveal-verdict" id="revVerdict"></p><div id="revExtra"></div>
+  <div class="actions center"><button class="btn primary" id="revNext" hidden>Next round</button><button class="btn" id="revClose">Back to the table</button></div>
+</div></div>
+
+<div class="overlay" id="finale" hidden><div class="reveal-box finale" id="finBox">
+  <p class="eyebrow">The game is over</p><div class="fin-faces" id="finFaces"></div>
+  <h2 class="reveal-h fin-h" id="finH"></h2><p class="reveal-verdict on" id="finLine"></p><ul class="fin-stats" id="finStats"></ul>
+  <details class="feedback" id="fb" open><summary>Three quick questions</summary>
+    <div class="field"><label for="fb1">Was it clear you were all on the same side?</label><textarea id="fb1" rows="2"></textarea></div>
+    <div class="field"><label for="fb2">When it was not your call, did you still feel part of it?</label><textarea id="fb2" rows="2"></textarea></div>
+    <div class="field"><label for="fb3">What confused you, dragged, or made you laugh?</label><textarea id="fb3" rows="2"></textarea></div>
+    <button class="btn" id="fbCopy">Copy my answers to send back</button></details>
+  <div class="actions center"><button class="btn primary" id="pAgain">Play again</button><button class="btn" id="finClose">Back to the table</button></div>
+</div></div>
+
+<script type="module" src="practice.js?v=7"></script>
+</body>
+</html>

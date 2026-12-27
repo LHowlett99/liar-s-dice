@@ -46,7 +46,7 @@ export const houseStart = (players, len = FULL) => len === SHORT ? Math.max(3, p
 /* A shuffled bag: everyone gets one go, in a random order, before anyone gets a second.
    Empty chairs are left out unless nobody has sat down at all. */
 function callers(r){
-  const pcs = crewOf(r), sat = pcs.filter(s => s.claimed);
+  const pcs = crewOf(r), sat = pcs.filter(s => s.claimed || s.bot);
   return (sat.length ? sat : pcs).map(s => s.id);
 }
 function fillBag(r){
@@ -122,7 +122,7 @@ function closeSigns(r, spotted){
     const id = ids[rnd(ids.length)];
     c.caught = { seat:id, val:c.signs[id] };
     const v = c.signs[id];
-    log(r, `He catches <b>${esc(seatOf(r, id).name)}</b> signing <span class="lo">${v === "liar" ? "he is lying" : v + "s"}</span>.`);
+    log(r, `${r.opponent === "sinner" ? "He" : "The house"} catches <b>${esc(seatOf(r, id).name)}</b> signing <span class="lo">${v === "liar" ? (r.opponent === "sinner" ? "he is lying" : "the house is lying") : v + "s"}</span>.`);
   }
   c.signs = {};
 }
@@ -296,3 +296,54 @@ export function advise(r){
   const callIt = !!b && (!safe || (1 - truth) > safe.p * 1.05);
   return { safe, bold, truth, callIt, own:b ? counts(mine, b.face) : 0, caught:c || null };
 }
+
+/* ---------------- playing without a person ---------------- */
+
+/* The house's move, picked for you. Mostly steady, sometimes pushy, and now and then it
+   calls a bid it only half doubts, so it cannot be read like a machine. */
+export function houseMove(r){
+  const a = advise(r); if (!a) return null;
+  const x = Math.random();
+  if (r.bid && (!a.safe || (a.callIt ? x < .88 : a.truth < .5 && x < .12))) return { call:true };
+  const m = a.bold && Math.random() < .3 ? a.bold : a.safe;
+  return { count:m.count, face:m.face };
+}
+export function playHouse(r, turnNo){
+  if (!live(r, turnNo) || r.crew.side !== "house") return false;
+  const m = houseMove(r);
+  return m.call ? call(r, turnNo, "challenge") : bid(r, turnNo, m.count, m.face);
+}
+
+const bestFace = dice => [2,3,4,5,6].map(f => [counts(dice, f) + Math.random() * .5, f]).sort((a, b) => b[0] - a[0])[0][1];
+
+/* A computer crewmate signs what it has most of, or that the bid is a lie. It sees only its own dice. */
+export function botSigns(r, turnNo){
+  if (!live(r, turnNo) || r.crew.side !== "crew") return false;
+  const todo = crewOf(r).filter(s => s.bot && s.id !== r.crew.caller && !(r.crew.signs || {})[s.id]);
+  if (!todo.length) return false;
+  todo.forEach(s => sign(r, turnNo, s.id, r.bid && !counts(s.dice, r.bid.face) && r.bid.count > pot(r) * .36 ? "liar" : bestFace(s.dice)));
+}
+/* and when it is the caller it goes on its own dice, the signs, and anything shown to the whole crew */
+export function crewMove(r){
+  const me = seatOf(r, r.crew.caller), b = r.bid, total = pot(r), signs = Object.values(r.crew.signs || {}), each = me.dice.length;
+  const known = me.dice.concat(...(r.reveals || []).filter(v => v.to === "crew" && v.from !== me.id).map(v => v.dice)), other = total - known.length;
+  const p = (count, f) => {
+    let k = count - counts(known, f) - each * (.2 * signs.filter(v => v === f).length - .05 * signs.filter(v => v !== f && v !== "liar").length);
+    if (b && b.face === f) k += each / 3 * signs.filter(v => v === "liar").length - (b.side === "house" ? .8 : 0);
+    const a = Math.floor(k); return (1 - k + a) * atLeast(other, 1/3, a) + (k - a) * atLeast(other, 1/3, a + 1);
+  };
+  let best = null;
+  for (let f = 2; f <= 6; f++){
+    const n = b ? (f > b.face ? b.count : b.count + 1) : Math.max(1, Math.round(total / 5)), q = n <= total ? p(n, f) : -1;
+    if (q >= 0 && (!best || q > best.p)) best = { count:n, face:f, p:q };
+  }
+  return b && (!best || 1 - p(b.count, b.face) > best.p) ? { call:true } : best;
+}
+export function playBot(r, turnNo){
+  const s = live(r, turnNo) && r.crew.side === "crew" && seatOf(r, r.crew.caller);
+  if (!s || !s.bot) return false;
+  const m = crewMove(r);
+  return m.call ? call(r, turnNo, "challenge") : bid(r, turnNo, m.count, m.face);
+}
+/* people the caller is still waiting on */
+export const unsigned = r => crewOf(r).filter(s => s.claimed && !s.bot && s.id !== r.crew.caller && !(r.crew.signs || {})[s.id]);
