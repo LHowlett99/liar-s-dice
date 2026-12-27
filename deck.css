@@ -1,0 +1,35 @@
+/* The Hexed Deck, on top of styles.css */
+.hx .pk-felt{position:relative;overflow:hidden;gap:10px;padding-top:18px;padding-bottom:18px;min-height:0}
+.hx .pc{max-width:74px}
+.hx .pk-rank:empty{display:none}
+.hx .late{animation:hxlate .4s ease-out 1.9s backwards}
+@keyframes hxlate{from{opacity:0}}
+.hx-stack{display:grid;gap:8px;margin-top:12px}
+.hx-stack .btn{white-space:normal}
+.hx-job{text-align:left;display:block}
+.hx-job b,.hx-job small{display:block}
+.hx-job small{font-weight:400;opacity:.8}
+.hx-big{font-size:19px;line-height:1.4;color:var(--bone);margin:0}
+.hx .body .note{margin-bottom:12px}
+.hx-hand{position:absolute;width:96px;left:18%;bottom:-40px;fill:#000;opacity:0;filter:blur(2px);pointer-events:none;
+  animation:hxreach 6s ease-in-out .5s forwards}
+@keyframes hxreach{
+  0%{transform:none;opacity:0}
+  18%{transform:translate(20%,-30%);opacity:.8}
+  52%,66%{transform:translate(120%,-150%) rotate(9deg);opacity:.88}
+  100%{transform:none;opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .hx-hand{animation:none;opacity:.8;transform:translate(110%,-120%)}
+}
+.hx-dm{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0b1016;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.hx-dm > div{max-width:900px;margin:auto;display:grid;gap:10px;align-items:center}
+.hx-dm p{margin:0;color:var(--bone);font-size:16px;line-height:1.4}
+.hx-dm .btn{white-space:normal}
+.hx-dm .small{font-size:14px;color:var(--muted)}
+.hx-dm .row{display:flex;gap:8px;flex-wrap:wrap}
+.hx-dm .row .primary{flex:1 1 220px}
+body.hx-dealer #view-table{padding-bottom:250px}
+@media (min-width:900px){.hx-dm > div{grid-template-columns:1fr auto}}
+/* newest line first */
+.hx .log{display:block;max-height:none}
